@@ -6,6 +6,17 @@ import type { Env } from '../env';
 
 export const mailConfigured = (env: Pick<Env, 'EMAIL' | 'EMAIL_FROM'>) => Boolean(env.EMAIL && env.EMAIL_FROM);
 
+/** Links carry sign-in or download tokens, so only local dev links are ever written to the logs. */
+export function loggableLink(url: string): string {
+  try {
+    const host = new URL(url).hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost')) return url;
+  } catch {
+    // Fall through to the redacted form.
+  }
+  return '[redacted]';
+}
+
 /** Plain-text mail. Logs instead of sending when no sender is configured. */
 export async function sendMail(
   env: Pick<Env, 'EMAIL' | 'EMAIL_FROM'>,
@@ -40,7 +51,7 @@ export async function sendOrderLink(
     `Finishroll`,
   ].join('\n');
 
-  if (!mailConfigured(env)) console.log('order_link', { to: input.to, url: input.url });
+  if (!mailConfigured(env)) console.log('order_link', { to: input.to, url: loggableLink(input.url) });
   // A mail failure never blocks the order: the order page shows the downloads.
   await sendMail(env, { to: input.to, subject, text });
 }

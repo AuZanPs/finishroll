@@ -8,7 +8,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { Db } from '../db';
 import { schema } from '../db';
 import type { Env } from '../env';
-import { mailConfigured, sendMail } from './mail';
+import { loggableLink, mailConfigured, sendMail } from './mail';
 
 export function createAuth(db: Db, env: Env) {
   const secure = env.BETTER_AUTH_URL.startsWith('https://');
@@ -41,7 +41,7 @@ export function createAuth(db: Db, env: Env) {
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: 60 * 60,
       sendResetPassword: async ({ user, url }) => {
-        if (!mailConfigured(env)) console.log('password_reset_link', { to: user.email, url });
+        if (!mailConfigured(env)) console.log('password_reset_link', { to: user.email, url: loggableLink(url) });
         await sendMail(env, {
           to: user.email,
           subject: 'Reset your Finishroll password',
