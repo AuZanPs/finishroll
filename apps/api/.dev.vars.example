@@ -1,0 +1,8 @@
+# Copy to .dev.vars (gitignored) for `wrangler dev`.
+BETTER_AUTH_SECRET=replace-with-32-plus-random-characters-0000
+BETTER_AUTH_URL=http://localhost:5173
+# Midtrans sandbox server key (dashboard.sandbox.midtrans.com > Settings > Access keys).
+# Leave empty to use the local "pay now" link below instead.
+MIDTRANS_SERVER_KEY=
+ALLOW_DEV_PAYMENTS=true
+EMAIL_FROM=

@@ -1,0 +1,138 @@
+name = "finishroll-local"
+main = "src/index.ts"
+compatibility_date = "2026-09-03"
+
+# Local development. `wrangler dev` keeps local D1, R2, KV and Queue state
+# under .wrangler/ and needs no Cloudflare resources. Deploy production with
+# `pnpm -F @finishroll/api deploy` once the ids below are replaced.
+
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true
+
+[dev]
+port = 8787
+
+# Every 30 minutes: settle checkouts past their window (lib/housekeeping.ts).
+[triggers]
+crons = ["*/30 * * * *"]
+
+# Unset in local dev means: Midtrans sandbox, and the dev "pay now" link is
+# allowed only when ALLOW_DEV_PAYMENTS is "true" in .dev.vars.
+[vars]
+PLATFORM_FEE_PCT = "10"
+BIB_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+
+# ─── D1: every table ─────────────────────────────────────────────────────
+[[d1_databases]]
+binding = "DB"
+database_name = "finishroll-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "drizzle"
+
+# ─── R2: originals, previews and thumbnails ─────────────────────────────
+# Keys: o/<eventId>/<photoId>.jpg (private), p/… preview, t/… thumb.
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "finishroll-photos-local"
+
+# ─── Queue: one message per uploaded photo, read for bib numbers ────────
+[[queues.producers]]
+binding = "BIB_QUEUE"
+queue = "finishroll-bib-local"
+
+[[queues.consumers]]
+queue = "finishroll-bib-local"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 3
+
+# ─── Workers AI: the vision model that reads bibs ───────────────────────
+# Bound in production only: in `wrangler dev` it would need a Cloudflare
+# login. Without it a queued photo is marked "failed" and the photographer
+# tags its bibs by hand (or types them at upload).
+
+# ─── Email: order links (Cloudflare Email Service) ──────────────────────
+# Sends only once EMAIL_FROM is set. Local dev logs the message instead.
+[[send_email]]
+name = "EMAIL"
+
+[[ratelimits]]
+name = "PUBLIC_LIMIT"
+namespace_id = "1101"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "1102"
+simple = { limit = 20, period = 60 }
+
+# ─── Secrets ─────────────────────────────────────────────────────────────
+# Locally in apps/api/.dev.vars (gitignored, see .dev.vars.example).
+# In production: `wrangler secret put NAME --env production`.
+#   BETTER_AUTH_SECRET   32+ random characters (`openssl rand -hex 32`)
+#   BETTER_AUTH_URL      https://your-domain (prod) / http://localhost:5173 (dev)
+#   MIDTRANS_SERVER_KEY  optional; Snap checkout opens when set
+#   EMAIL_FROM           optional; e.g. "Finishroll <foto@mail.example.com>"
+#   ALLOW_DEV_PAYMENTS   "true" only in local dev, never in production
+
+# ─── Production ──────────────────────────────────────────────────────────
+# One Worker serves the built SPA (apps/web/dist) and the API. Replace every
+# id and the domain before deploying.
+[env.production]
+name = "finishroll"
+workers_dev = false
+routes = [{ pattern = "REPLACE_WITH_DOMAIN", custom_domain = true }]
+
+[env.production.triggers]
+crons = ["*/30 * * * *"]
+
+[env.production.vars]
+PLATFORM_FEE_PCT = "10"
+BIB_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+MIDTRANS_IS_PRODUCTION = "true"
+
+[env.production.assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*", "/healthz"]
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "finishroll"
+database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "drizzle"
+
+[[env.production.r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "finishroll-photos"
+
+[[env.production.queues.producers]]
+binding = "BIB_QUEUE"
+queue = "finishroll-bib"
+
+[[env.production.queues.consumers]]
+queue = "finishroll-bib"
+max_batch_size = 5
+max_batch_timeout = 5
+max_retries = 3
+dead_letter_queue = "finishroll-bib-dlq"
+
+[env.production.ai]
+binding = "AI"
+
+[[env.production.send_email]]
+name = "EMAIL"
+
+[[env.production.ratelimits]]
+name = "PUBLIC_LIMIT"
+namespace_id = "2101"
+simple = { limit = 120, period = 60 }
+
+[[env.production.ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "2102"
+simple = { limit = 20, period = 60 }

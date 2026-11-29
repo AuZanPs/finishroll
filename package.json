@@ -1,0 +1,25 @@
+{
+  "name": "finishroll",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @finishroll/web --filter @finishroll/api dev",
+    "dev:web": "pnpm -F @finishroll/web dev",
+    "dev:api": "pnpm -F @finishroll/api dev",
+    "db:generate": "pnpm -F @finishroll/api db:generate",
+    "db:migrate": "pnpm -F @finishroll/api db:migrate",
+    "build": "pnpm -F @finishroll/web build && pnpm -F @finishroll/api build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present run test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
+  }
+}

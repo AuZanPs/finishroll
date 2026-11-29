@@ -1,0 +1,175 @@
+@layer components {
+/* The thermal receipt ("Finishroll receipt"): paper with a torn edge, IBM Plex
+   Mono, uppercase till lines. The feed slot clips the paper while it prints
+   down out of it. White paper in both modes, as paper is. */
+.receipt-feed {
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+  padding-inline: 4%;
+  overflow: hidden;
+  /* The top 18px fades in from the page, so the paper comes from behind it. */
+  mask-image: linear-gradient(to bottom, transparent, #000 18px);
+}
+.receipt-feed--print .receipt-paper {
+  animation: receipt-print 1.6s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+@keyframes receipt-print {
+  from {
+    translate: 0 -100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt-feed--print .receipt-paper {
+    animation: none;
+  }
+}
+.receipt-paper {
+  --tear: 5px;
+  margin: 0;
+  padding: 28px 20px calc(24px + var(--tear));
+  background: var(--receipt-paper);
+  color: var(--receipt-ink);
+  box-shadow: 0 0 0 1px var(--cover-edge);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: uppercase;
+  /* Paper stays light in dark mode; its ink never follows the page. */
+  color-scheme: light;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom /
+      calc(var(--tear) * 2) var(--tear) repeat-x;
+}
+.receipt-paper__brand {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: none;
+}
+.receipt-paper__title {
+  margin: 4px 0 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.receipt-paper__meta {
+  margin: 0;
+  color: var(--receipt-soft);
+  overflow-wrap: anywhere;
+}
+.receipt-paper__rule {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px dashed var(--receipt-soft);
+}
+.receipt-paper__head,
+.receipt-paper__lines li {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.receipt-paper__head {
+  margin: 0;
+  font-weight: 600;
+}
+.receipt-paper__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.receipt-paper__qty,
+.receipt-paper__value {
+  font-variant-numeric: tabular-nums;
+}
+.receipt-paper__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.receipt-paper__sub {
+  color: var(--receipt-soft);
+}
+.receipt-paper__totals {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.receipt-paper__totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.receipt-paper__totals dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-paper__totals dt {
+  flex: none;
+}
+.receipt-paper__totals .is-strong {
+  font-size: 15px;
+}
+.receipt-paper__stamp {
+  display: block;
+  width: fit-content;
+  margin: 14px auto 4px;
+  padding: 4px 12px;
+  border: 2px solid var(--receipt-stamp);
+  color: var(--receipt-stamp);
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.receipt-paper__stamp--soft {
+  border-style: dashed;
+  color: var(--receipt-soft);
+  border-color: var(--receipt-soft);
+}
+.receipt-paper__thanks {
+  margin: 10px 0;
+  font-weight: 600;
+  text-align: center;
+}
+/* A decorative barcode: bars of uneven width, no data in it. */
+.receipt-paper__barcode {
+  display: block;
+  width: 70%;
+  height: 42px;
+  margin: 0 auto 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--receipt-ink) 0 2px,
+    transparent 2px 4px,
+    var(--receipt-ink) 4px 5px,
+    transparent 5px 8px,
+    var(--receipt-ink) 8px 11px,
+    transparent 11px 12px,
+    var(--receipt-ink) 12px 13px,
+    transparent 13px 16px
+  );
+}
+.receipt-paper__foot {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .receipt-paper {
+    padding-inline: 14px;
+  }
+}
+
+}
